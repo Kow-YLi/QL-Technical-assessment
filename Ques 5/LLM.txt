@@ -1,0 +1,32 @@
+1. Prompt Engineering
+The first step is giving clear instructions to the agent before it drafts a purchase order or report.
+I will instruct the model to act as a Senior Retail Inventory and Supply Chain Planner rather than a general assistant to 
+provide relevent solutions and ideas. I will also implement Chain-of-Thought(CoT) prompting to force the agent to work through
+its decisions step by step, providing reasonable and traceable logic for humans to review. This is useful when AI agent 
+compares a product against similar items in the same category by looking at its type, cost and recent sales performance before 
+deciding on an order quantity. Additionally, I will include few-shot examples directly in the prompt to ensure its behaviour remains consistent.
+These examples should display both normal restocking decisions and edge cases, such as an underperforming or discontinued product which result should 
+be in an order quantity of zero. Finally, requiring the output to be structured in JSON format and cite the exact data source helps the model stop 
+from making up numbers.
+
+2. Context Engineering
+AI agent hallucinate sales figures when they lack actual sales data as references, forcing the LLM to guess.
+I suggest providing verifiable context, such as seasonal sales data from each store to increase the reliability of LLM when calculating
+actual sales figures. In addition, I suggest providing historical records going back up to 10 years to capture long-term demand trends. However,
+the model would be overwhelmed and hurting accuracy if we fed 10 years of raw sales tables directly into a prompt. It is more reliable to pass the data 
+to a dedicated forecasting tool to generate a clean trend summary and attach it to the AI agent context. Before the agent drafts any order, 
+its context should always include the store's current seasonal sales, exact warehouse stock levels, and the product's lifecycle status.
+
+3. Harness Engineering
+An LLM still can make mistake even with strong prompts and accurate data. Harness Engineering solves this by implementing deterministic code and input
+or feedback loops around the agent to control every result before it is executed. I suggest building a validation loop that checks every draft purchase order
+before it reaches the ERP system. If a product's sales are consistently under expectation or it is flagged as discontinued, the harness restricts the agent from placing 
+orders and feeds the exact rejection reason back into the loop so that the agent can revise its draft. The same deterministic code layer can enforce hard warehouse
+stock limits and automatically pause unusual spikes, such as an order for 10,000 units. This enables a human manager to review and approve them before anything is finalized.
+
+4. Safety and Reliability Architecture
+Deploying a trusted, open-weight LLM with a clear commercial license provides long term safety. It ensures legal compliance and allows the
+company to self-host the model, keeping sensitive sales and supplier data private rather than sending to external third-party servers. Furthermore, keeping the LLM system
+up to date means maintaining live connections to the company's inventory databases so that it always has the newest information, while periodically updating
+the underlying model and prompts as retail patterns change. Moreover, confirmation and regression test should be perform regularly to ensure updates do not introduce new bugs
+before being deployed across all 500 stores, especially testing against past pilot failures like the 10,000 units discontinued product order case.
